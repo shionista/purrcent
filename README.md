@@ -1,49 +1,81 @@
 # usage-bar
 
-Claude Code 입력창 바로 위에 5시간/주간 사용량을 막대로 보여 주는 Mod입니다. 남는 자리에는 치즈 고양이가 삽니다.
+A Claude Code mod that shows your **5-hour and weekly usage** as small gradient bars right above the prompt, with a **cheese cat** living in the spare room on the right.
 
-- 사용량이 75% 이상이면 주황색, 90% 이상이면 빨간색으로 바뀌고 `주의` 배지가 뜹니다.
-- 창이 좁아져도 항상 한 줄입니다. 막대를 줄이고, 그래도 모자라면 남은 시간과 배지를 숨깁니다.
-- 고양이는 사용량과 작업 여부에 따라 산책, 하품, 털 세우기, 잠, 작업, 기지개를 합니다. 풍경은 PC 시각을 따릅니다.
-- 사용량은 Claude 데스크톱 앱에서 읽고, 없으면 Claude Code가 가진 값을 씁니다.
+![usage-bar preview](docs/preview.png)
 
-고양이는 데스크톱 앱처럼 그림을 그릴 수 있는 화면에서만 나옵니다. 터미널에는 글자 막대만 나옵니다.
+## What it does
 
-## 설치
+- **Usage bars:** 5-hour and weekly limits with the time left until each resets. They turn amber at 75% and red at 90%, and show a `주의` (caution) badge.
+- **Always one row:** When the window narrows, the bars shrink first; then the reset time, the badge and finally the bars drop out. The percentages always stay.
+- **A cat that follows along:**
 
-비공개 저장소이므로 이 저장소를 볼 수 있는 GitHub 계정으로 로그인되어 있어야 합니다(`gh auth login`).
+  | When | The cat |
+  |---|---|
+  | Usage under 50% | strolls back and forth |
+  | 50% or more | yawns |
+  | 75% or more | bristles |
+  | 90% or more | falls asleep |
+  | Claude is working | walks over to its laptop and types (sweats at 75%+) |
+  | A turn ends or a limit resets | stretches |
 
-### 폴더로 받아 쓰기
+  It walks from wherever it is to its next spot instead of jumping between scenes.
+- **Time of day:** The scenery follows your local clock: morning (6–11), day (11–17), sunset (17–20) and night with stars.
 
-```powershell
-git clone https://github.com/shionista/usage-bar.git C:\Claude-DIR\Mods\usage-bar
-```
+## Requirements
 
-`%USERPROFILE%\.claude\settings.json`의 `env`에 폴더 경로를 넣습니다. 이미 다른 경로가 있으면 `;`로 이어 붙입니다.
+- **The Claude desktop app (Code tab)** shows everything, cat included. Usage is read from the app first.
+- **In a terminal**, the bars are drawn with text characters and there is no cat. Numbers appear only when Claude Code itself reports rate limits.
+- The labels are in Korean (`5시간` = 5 hours, `주간` = weekly).
 
-```json
-{
-  "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\Claude-DIR\\Mods\\usage-bar"
-  }
-}
-```
+## Install
 
-앱을 다시 켜거나 새 세션을 열면 적용됩니다. 업데이트는 폴더에서 `git pull`을 실행합니다.
-
-### 플러그인으로 설치하기
-
-터미널의 `claude` 세션에서 입력합니다. 마켓플레이스 추가를 묻는 질문에 `y`로 답하고 설치 범위를 고릅니다.
+At the prompt of a `claude` terminal session:
 
 ```
 /plugin install usage-bar --marketplace shionista/usage-bar
 ```
 
-두 방법 중 하나만 쓰세요.
+Answer `y` to add the marketplace, then pick a scope. Restart the desktop app or open a new session to see it.
 
-## 개발
+### Or run it from a folder
+
+```powershell
+git clone https://github.com/shionista/usage-bar.git
+```
+
+Then add the folder to `CLAUDE_CODE_PLUGIN_DIRS` under `env` in `~/.claude/settings.json` (separate several folders with `;` on Windows, `:` elsewhere):
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\path\\to\\usage-bar"
+  }
+}
+```
+
+Use one of the two ways, not both. To update a folder install, run `git pull` in it.
+
+## Development
 
 ```powershell
 claude plugin validate .
 claude plugin test .
 ```
+
+| File | What it holds |
+|---|---|
+| `hooks/register.tsx` | Hooks: reading usage, the band above the prompt |
+| `hooks/bar.ts` | The bar and badge drawings |
+| `hooks/layout.ts` | Fitting everything on one row |
+| `hooks/scene.ts` | The cat, its poses and the scenery |
+| `hooks/motion.ts` | Where the cat is, so movements connect |
+| `hooks/app-usage.ts` | Parsing the desktop app's usage answer |
+
+## 한국어 안내
+
+입력창 바로 위에 5시간/주간 사용량을 막대로 보여 주고, 남는 자리에 치즈 고양이가 사는 Claude Code Mod입니다. 고양이는 사용량과 작업 여부에 따라 산책, 하품, 털 세우기, 잠, 노트북 작업, 기지개를 하고, 풍경은 PC 시각을 따릅니다. 설치 방법은 위의 Install을 참고하세요. 고양이는 Claude 데스크톱 앱에서만 나옵니다.
+
+## License
+
+[MIT](LICENSE)

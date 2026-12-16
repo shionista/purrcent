@@ -1,6 +1,11 @@
 {
   "name": "usage-bar",
   "version": "0.8.0",
-  "description": "채팅 입력창 위에 Claude 사용량(5시간/주간 한도)을 작은 막대로 표시하고, 남는 자리에 치즈 고양이가 삽니다.",
+  "description": "Shows your 5-hour and weekly Claude usage as bars above the prompt, with a cheese cat living beside them.",
+  "author": { "name": "shionista", "url": "https://github.com/shionista" },
+  "homepage": "https://github.com/shionista/usage-bar",
+  "repository": "https://github.com/shionista/usage-bar",
+  "license": "MIT",
+  "keywords": ["usage", "rate-limit", "cat", "status"],
   "types": "./types/index.d.ts"
 }
