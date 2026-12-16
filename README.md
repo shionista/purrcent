@@ -64,6 +64,12 @@ claude plugin validate .
 claude plugin test .
 ```
 
+To redraw `docs/preview.png` after changing a drawing (needs Node 23.6+ and Edge or Chrome; set `BROWSER` to its path if it is installed somewhere unusual):
+
+```powershell
+node docs/make-preview.mts
+```
+
 | File | What it holds |
 |---|---|
 | `hooks/register.tsx` | Hooks: reading usage, the band above the prompt |
@@ -72,6 +78,7 @@ claude plugin test .
 | `hooks/scene.ts` | The cat, its poses and the scenery |
 | `hooks/motion.ts` | Where the cat is, so movements connect |
 | `hooks/app-usage.ts` | Parsing the desktop app's usage answer |
+| `docs/make-preview.mts` | Draws the README preview with the real drawings |
 
 ## 한국어 안내
 
