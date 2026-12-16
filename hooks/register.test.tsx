@@ -2,6 +2,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import { paletteOf } from './bar'
 import { layoutOf } from './layout'
+import { firstAct, moveOf, nextAct, xOf } from './motion'
 import { poseOf, sceneSvg, sceneWidthOf, timeOf } from './scene'
 
 const BAND = {
@@ -30,7 +31,8 @@ const measure = (five: number, week: number, resetsAt: string) => ({
   changed: ['rateLimits' as const],
 })
 
-test('측정 전에는 빈 막대와 –를 그린다', async $ => {
+test('측정 전에는 빈 막대와 –를 그린다', async ($, on) => {
+  mock.clock(on, { now: Date.parse('2026-01-01T00:00:00Z') })
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...BAND, surface })
     expect(await ui.find({ type: 'Text', text: /^5시간$/ })).toBeDefined()
@@ -199,7 +201,7 @@ test('풍경은 남는 폭을 넘지 않고 그림에 빈 값이 없다', () => 
 
   for (const pose of ['walk', 'yawn', 'bristle', 'sleep', 'work', 'stretch'] as const) {
     for (const time of ['morning', 'day', 'sunset', 'night'] as const) {
-      expect(/undefined|NaN/.test(sceneSvg(pose, time, true, 150))).toBe(false)
+      expect(/undefined|NaN/.test(sceneSvg(firstAct(pose, 150, 0), time, true, 150, 0))).toBe(false)
     }
   }
 })
@@ -236,4 +238,56 @@ test('수치가 다 보여도 앱 기본 폭에서 고양이가 넓게 나온다
   const widths = (await ui.findAll({ type: 'Svg' })).map(one => one.props.width)
   expect(widths).toEqual([120, 120, 210])
   await ui.unmount()
+})
+test('산책하던 자리에서 노트북까지 걸어가 이어진다', () => {
+  const W = 210
+  const walk = firstAct('walk', W, 0)
+  const work = nextAct(walk, 'work', W, 5_500)
+  expect(work.before).toBe('walk')
+  expect(work.start).toEqual({ ratio: 0.5, isLeft: false })
+  const move = moveOf(work, W)
+  expect(move > 0).toBe(true)
+
+  // 가는 도중에 바뀌면 그 중간 위치에서 이어진다.
+  const turned = nextAct(work, 'stretch', W, 5_500 + (move * 1000) / 2)
+  expect(turned.before).toBe('walk')
+  expect(Math.abs(xOf(turned.start, W) - (xOf(work.start, W) + (W - 84)) / 2) < 0.01).toBe(true)
+
+  // 도착한 뒤에는 그 자리에서 바뀌고, 산책도 거기서 시작한다.
+  const back = nextAct(work, 'walk', W, 60_000)
+  expect(back.before).toBe('work')
+  expect(Math.abs(xOf(back.start, W) - (W - 84)) < 0.01).toBe(true)
+  expect(nextAct(back, 'walk', W, 99_000)).toBe(back)
+
+  for (const act of [work, turned, back]) {
+    for (const now of [act.at, act.at + 9_000]) {
+      expect(/undefined|NaN|--/.test(sceneSvg(act, 'night', false, W, now))).toBe(false)
+    }
+  }
+})
+
+test('같은 장면은 다시 그려도 그림이 바뀌지 않는다', async ($, on) => {
+  const clock = mock.clock(on, { now: Date.parse('2026-01-01T00:00:00Z') })
+  const source = async (isWorking: boolean) => {
+    const ui = await $.ui.mount({
+      ...BAND,
+      surface: 'desktop',
+      props: { ...BAND.props, isWorking, bodyColumns: 96 },
+    })
+    const cat = (await ui.findAll({ type: 'Svg' })).find(one =>
+      String(one.props.alt).startsWith('치즈'),
+    )
+    await ui.unmount()
+
+    return String(cat?.props.source)
+  }
+
+  const walking = await source(false)
+  await clock.advance(5_000)
+  expect(await source(false)).toBe(walking)
+
+  const working = await source(true)
+  expect(working.includes('class="run hurry"')).toBe(true)
+  await clock.advance(5_000)
+  expect(await source(true)).toBe(working)
 })

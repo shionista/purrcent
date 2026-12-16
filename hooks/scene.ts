@@ -1,3 +1,6 @@
+import { LAP, moveOf, phaseOf, trackOf, xOf } from './motion'
+import type { Act } from './motion'
+
 /** 고양이가 하는 일. 사용량과 작업 여부가 정한다. */
 export type Pose = 'walk' | 'yawn' | 'bristle' | 'sleep' | 'work' | 'stretch'
 export type Time = 'morning' | 'day' | 'sunset' | 'night'
@@ -89,6 +92,8 @@ const SIT = {
 const chest = () => `<path d="M35.4 15C37.2 20.4 35.6 24.6 35 28.4C32.6 26.6 31.2 21.4 32.4 16Z" fill="${CAT.bib}"/>`
 const haunch = () => `${fold('M27.2 37.4C28.6 32 25 27.6 19.6 28')}${tabby('M14.2 24L17 25.2M12.6 28.2L15.6 28.8M12.2 32.4H15')}`
 
+const LAPTOP = `<path d="M53 36.8L57.8 22.8" stroke="#59617A" stroke-width="1.5" stroke-linecap="round"/><path d="M52.3 35.6L56.8 22.9" stroke="#D3F2FF" stroke-width=".7" stroke-linecap="round"/><rect x="38.6" y="36.4" width="15.4" height="1.6" rx=".8" fill="#AAB2C4"/>`
+
 const POSES: Record<Pose, (tired: boolean) => string> = {
   walk: () => `${tail('M12 18.4C6 18.4 3 14.4 4.4 9.4C5.4 6 3.8 3.8 1.4 4.2')}
     ${leg('hind', 18.6, 'leg b', true)}${leg('fore', 41.6, 'leg a', true)}
@@ -114,7 +119,7 @@ const POSES: Record<Pose, (tired: boolean) => string> = {
     <path class="glow" d="M57.6 23.6L36 15L38.6 36H53.4Z" fill="url(#beam)"/>
     <g class="tap b"><path d="M33 24.6Q37.4 31.4 46.4 33.8" fill="none" stroke="${CAT.far}" stroke-width="2.9" stroke-linecap="round"/><circle cx="46.8" cy="33.9" r="1.6" fill="${CAT.point}" opacity=".8"/></g>
     <path d="${SIT.type}" fill="${CAT.base}"/>${chest()}${haunch()}${paw(25.4, 6.6)}
-    <path d="M53 36.8L57.8 22.8" stroke="#59617A" stroke-width="1.5" stroke-linecap="round"/><path d="M52.3 35.6L56.8 22.9" stroke="#D3F2FF" stroke-width=".7" stroke-linecap="round"/><rect x="38.6" y="36.4" width="15.4" height="1.6" rx=".8" fill="#AAB2C4"/>
+    ${LAPTOP}
     <g class="tap a"><path d="M31 24.4Q33.6 32 42.4 34" fill="none" stroke="${CAT.far}" stroke-width="4" stroke-linecap="round" opacity=".45"/><path d="M31 24Q33.8 31.8 42.6 33.9" fill="none" stroke="${CAT.base}" stroke-width="3.1" stroke-linecap="round"/><circle cx="43" cy="34" r="1.7" fill="${CAT.point}"/></g>
     ${head(31, 11.4, { eyes: tired ? 'shut' : 'open', cls: tired ? 'doze' : 'sway', tilt: 9 })}
     ${tired ? '<path class="sweat" d="M21.4 3Q24 6.6 21.4 7.6Q18.8 6.6 21.4 3Z" fill="#8ADBFF"/>' : ''}`,
@@ -159,7 +164,12 @@ const sceneArt = (t: Sky, W: number) => {
   ${hills(t)}`
 }
 
-const css = (far: number) => `
+const seconds = (value: number) => `${value.toFixed(2)}s`
+/** 자세가 겹쳐 바뀌는 시간(초). */
+const FADE = 0.2
+
+/** clock은 그림을 만든 시각(초). 그림을 새로 그려도 구름과 별이 이어지게 한다. */
+const css = (far: number, clock: number) => `
   g,path,ellipse,text,circle{transform-box:fill-box}
   .leg{transform-origin:50% 15%;animation:leg .8s ease-in-out infinite alternate}.leg.b{animation-delay:-.8s}@keyframes leg{from{transform:rotate(17deg)}to{transform:rotate(-17deg)}}
   .tail{transform-origin:90% 100%;animation:tail 2.2s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
@@ -178,11 +188,13 @@ const css = (far: number) => `
   .glow{animation:glow 1.6s infinite alternate}@keyframes glow{from{opacity:.5}to{opacity:.9}}
   .sweat{animation:sweat 1.8s infinite}@keyframes sweat{0%{opacity:0;transform:translateY(-1px)}30%{opacity:1}100%{opacity:0;transform:translateY(5px)}}
   .pull{animation:pull 2s ease-in-out infinite alternate}@keyframes pull{to{transform:translateX(1.2px)}}
-  .star{animation:star 3.4s ease-in-out infinite alternate}@keyframes star{from{opacity:.25}to{opacity:1}}
-  .s1{animation-delay:-.9s}.s2{animation-delay:-1.8s}.s3{animation-delay:-2.6s}
-  .shoot{animation:shoot 11s linear infinite;opacity:0}@keyframes shoot{0%,90%{opacity:0;transform:translate(150px,4px)}92%{opacity:1}97%,100%{opacity:0;transform:translate(205px,25px)}}
-  .drift{animation:drift 40s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(22px)}}
-  .go{animation:go 22s linear infinite}.turn{transform-box:view-box;animation:turn 22s step-end infinite}
+  .star{animation:star 3.4s ease-in-out ${seconds(-clock % 6.8)} infinite alternate}@keyframes star{from{opacity:.25}to{opacity:1}}
+  ${[0.9, 1.8, 2.6].map((late, i) => `.s${i + 1}{animation-delay:${seconds(-((clock + late) % 6.8))}}`).join('')}
+  .shoot{animation:shoot 11s linear ${seconds(-clock % 11)} infinite;opacity:0}@keyframes shoot{0%,90%{opacity:0;transform:translate(150px,4px)}92%{opacity:1}97%,100%{opacity:0;transform:translate(205px,25px)}}
+  .drift{animation:drift 40s ease-in-out ${seconds(-clock % 80)} infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(22px)}}
+  .go{animation:go ${LAP}s linear infinite}.turn,.flip{transform-box:view-box}.turn{animation:turn ${LAP}s step-end infinite}.flip{transform:translateX(60px) scaleX(-1)}
+  .run{animation:run 1s linear both}.hurry .leg{animation-duration:.42s}.hurry .leg.b{animation-delay:-.42s}
+  .in{animation:in ${FADE}s linear both}@keyframes in{from{opacity:0}to{opacity:1}}.out{opacity:0;animation:out .01s linear both}@keyframes out{from{opacity:1}to{opacity:0}}
   @keyframes go{0%,100%{transform:translateX(0)}50%{transform:translateX(${far}px)}}@keyframes turn{0%{transform:none}50%{transform:translateX(60px) scaleX(-1)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}.es{opacity:0}.z{opacity:.9}}`
 
@@ -212,18 +224,50 @@ export const sceneWidthOf = (room: number) => {
   return units < MIN_WIDTH ? 0 : (Math.min(MAX_WIDTH, units) * SCENE_HEIGHT) / UNITS
 }
 
-/** 왼쪽 끝이 배경으로 스며드는 풍경과 그 앞의 고양이. */
-export const sceneSvg = (pose: Pose, time: Time, isTired: boolean, width: number) => {
-  const W = Math.round((width * UNITS) / SCENE_HEIGHT)
-  const t = TIMES[time]
-  const from = W * 0.3
-  const art = `<g transform="translate(3 3.8) scale(.9)">${POSES[pose](isTired)}</g>`
-  const cat =
-    pose === 'walk'
-      ? `<g transform="translate(${from} 0)"><g class="go"><g class="turn">${art}</g></g></g>`
-      : `<g transform="translate(${W - 84} 0)">${art}</g>`
+/** 풍경의 폭(px)을 그림 좌표로. */
+export const unitsOf = (width: number) => Math.round((width * UNITS) / SCENE_HEIGHT)
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${SCENE_HEIGHT}" viewBox="0 0 ${W} ${UNITS}"><style>${css(W - 72 - from)}</style><defs>
+/** 앞 행동이 있던 자리에서 걸어와 다음 자세로 이어지는 고양이. skip은 이미 지난 시간(초). */
+const catArt = (act: Act, isTired: boolean, W: number, skip: number) => {
+  const { pose, before, start } = act
+  const { from, home } = trackOf(W)
+  const delay = (value: number) => `style="animation-delay:${seconds(value - skip)}"`
+  const art = (one: Pose) => `<g transform="translate(3 3.8) scale(.9)">${POSES[one](isTired)}</g>`
+  const at = (x: number, content: string) => `<g transform="translate(${x.toFixed(1)} 0)">${content}</g>`
+  const leaving =
+    before && before !== 'walk' ? `<g class="out" ${delay(FADE)}>${at(home, art(before))}</g>` : ''
+
+  if (pose === 'walk') {
+    const phase = delay(-phaseOf(start))
+    const walking = at(from, `<g class="go" ${phase}><g class="turn" ${phase}>${art('walk')}</g></g>`)
+
+    return leaving ? `${leaving}<g class="in" ${delay(0)}>${walking}</g>` : walking
+  }
+
+  const settled = at(home, art(pose))
+  if (!before) return settled
+  if (before !== 'walk') return `${leaving}<g class="in" ${delay(0)}>${settled}</g>`
+
+  const move = moveOf(act, W)
+  const offset = xOf(start, W) - home
+  const isLeft = move > 0 ? offset > 0 : start.isLeft
+  const runner = `<g class="${isLeft ? 'flip' : ''}">${art('walk')}</g>`
+  const desk =
+    pose === 'work' && move > 0
+      ? `<g class="out" ${delay(move + FADE)}><g class="in" ${delay(0)}>${at(home, `<g transform="translate(3 3.8) scale(.9)">${LAPTOP}</g>`)}</g></g>`
+      : ''
+
+  return `<style>@keyframes run{from{transform:translateX(${offset.toFixed(1)}px)}to{transform:none}}.run{animation-duration:${seconds(Math.max(move, 0.01))}}</style>
+    <g class="out" ${delay(move + FADE)}>${at(home, `<g class="run hurry" ${delay(0)}>${runner}</g>`)}</g>${desk}
+    <g class="in" ${delay(move)}>${settled}</g>`
+}
+
+/** 왼쪽 끝이 배경으로 스며드는 풍경과 그 앞의 고양이. now(ms)는 그림을 만드는 시각. */
+export const sceneSvg = (act: Act, time: Time, isTired: boolean, width: number, now: number) => {
+  const W = unitsOf(width)
+  const t = TIMES[time]
+  const cat = catArt(act, isTired, W, Math.max(0, now - act.at) / 1000)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${SCENE_HEIGHT}" viewBox="0 0 ${W} ${UNITS}"><style>${css(trackOf(W).far, now / 1000)}</style><defs>
     <linearGradient id="sky" x2="0" y2="1">${t.sky.map((color, i) => `<stop offset="${i * 0.45}" stop-color="${color}"/>`).join('')}</linearGradient>
     <linearGradient id="beam" x1="1" x2="0"><stop stop-color="#BFEBFF" stop-opacity=".6"/><stop offset="1" stop-color="#BFEBFF" stop-opacity="0"/></linearGradient>
     <linearGradient id="trail" x1="1" x2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>

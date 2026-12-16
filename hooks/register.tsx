@@ -15,7 +15,10 @@ import {
   paletteOf,
 } from './bar'
 import { layoutOf } from './layout'
-import { SCENE_HEIGHT, poseOf, sceneSvg, sceneWidthOf, timeOf } from './scene'
+import { firstAct, nextAct } from './motion'
+import type { Act } from './motion'
+import { SCENE_HEIGHT, poseOf, sceneSvg, sceneWidthOf, timeOf, unitsOf } from './scene'
+import type { Pose, Time } from './scene'
 
 const limits = atom({ plugin: 'usage-bar', key: 'limits' } as const, [])
 const now = atom({ plugin: 'usage-bar', key: 'now' } as const, 0)
@@ -71,6 +74,27 @@ const remaining = (ms: number) => {
 let refreshedAt = 0
 let failures = 0
 let stretches = 0
+
+/** 화면마다 지금 보이는 장면. 같은 장면이면 그림을 그대로 써서 동작이 처음부터 돌지 않는다. */
+const scenes = new Map<string, { key: string; act: Act; width: number; source: string }>()
+
+const sceneFor = (
+  site: string,
+  { pose, time, isTired, width }: { pose: Pose; time: Time; isTired: boolean; width: number },
+  at: number,
+) => {
+  const key = [pose, time, isTired, width].join()
+  const shown = scenes.get(site)
+  if (shown?.key === key) return shown.source
+
+  const act = shown
+    ? nextAct(shown.act, pose, unitsOf(shown.width), at)
+    : firstAct(pose, unitsOf(width), at)
+  const source = sceneSvg(act, time, isTired, width, at)
+  scenes.set(site, { key, act, width, source })
+
+  return source
+}
 
 /** 작업이 끝나거나 한도가 초기화되면 고양이가 잠깐 기지개를 켠다. */
 const stretch = async ($: EngineInterface) => {
@@ -144,8 +168,9 @@ export const register: Register = on => {
   })
 
   on('turn.complete', async ($, e, next) => {
-    const result = await next(e)
+    // 작업 표시가 꺼지기 전에 정해 두어 기지개 앞에 산책이 끼어들지 않게 한다.
     await stretch($)
+    const result = await next(e)
     await refresh($)
 
     return result
@@ -259,6 +284,12 @@ export const register: Register = on => {
     const top = Math.max(...meters.map(({ percent }) => percent))
     const pose = poseOf(top, e.props.isWorking, await read($, isStretching))
     const time = timeOf(new Date(at).getHours())
+    const site = `${e.surface}:${e.requestId}`
+    const drawnAt = await $.clock.now()
+    if (sceneWidth === 0) scenes.delete(site)
+    const scene =
+      sceneWidth > 0 &&
+      sceneFor(site, { pose, time, isTired: top >= WARN_AT, width: sceneWidth }, drawnAt)
 
     return (
       <Box
@@ -300,10 +331,10 @@ export const register: Register = on => {
             )}
           </Box>
         ))}
-        {sceneWidth > 0 && (
+        {scene && (
           <Box position="absolute" right={-SCENE_SHIFT} top={-SCENE_LIFT}>
             <Svg
-              source={sceneSvg(pose, time, top >= WARN_AT, sceneWidth)}
+              source={scene}
               alt={`치즈 고양이: ${POSE_NAMES[pose]}`}
               width={sceneWidth}
               height={SCENE_HEIGHT}
