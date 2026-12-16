@@ -10,7 +10,7 @@ const RED: Palette = { from: '#F43F5E', to: '#DC2626' }
 
 /** 이 값(%)부터 주의 표시가 뜬다. */
 export const WARN_AT = 75
-export const BADGE_WIDTH = 62
+export const BADGE_WIDTH = 22
 export const BADGE_HEIGHT = 14
 
 /** 평소에는 한도별 고유 색, 주의부터 주황, 90%부터 빨강. */
@@ -40,14 +40,13 @@ export const barSvg = (percent: number, { from, to }: Palette, length = BAR_WIDT
   )
 }
 
-/** 경고 삼각형과 "Caution"이 든 알약 모양 배지. */
+/** 경고 삼각형만 든 알약 모양 배지. */
 export const badgeSvg = ({ from, to }: Palette) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${BADGE_WIDTH}" height="${BADGE_HEIGHT}" viewBox="0 0 ${BADGE_WIDTH} ${BADGE_HEIGHT}">` +
   `<defs><linearGradient id="g"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
   `<rect width="${BADGE_WIDTH}" height="${BADGE_HEIGHT}" rx="${BADGE_HEIGHT / 2}" fill="url(#g)"/>` +
   `<path d="M11 3.2 L15.2 10.6 H6.8 Z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>` +
-  `<path d="M11 5.4 V8" stroke="${to}" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="9.7" r="0.7" fill="${to}"/>` +
-  `<text x="18.5" y="10.6" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="700" fill="#fff">Caution</text></svg>`
+  `<path d="M11 5.4 V8" stroke="${to}" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="9.7" r="0.7" fill="${to}"/></svg>`
 
 /** 두 색 사이의 t(0~1) 지점 색. 터미널의 칸별 그라데이션에 쓴다. */
 export const mix = ({ from, to }: Palette, t: number) => {

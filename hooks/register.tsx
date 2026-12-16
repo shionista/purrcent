@@ -221,7 +221,7 @@ export const register: Register = on => {
       const { bar, hasReset, hasBadge, gap } = layoutOf(e.props.bodyColumns, items, {
         maxBar: CELLS,
         minBar: 4,
-        badge: 10,
+        badge: 2,
       })
       const cells = Math.floor(bar)
       const { Box, Text } = $.ui.resolve(e)
@@ -250,7 +250,7 @@ export const register: Register = on => {
                 </Text>
                 {hasBadge && isWarning && (
                   <Text weight="bold" color={palette.to}>
-                    ⚠ Caution
+                    ⚠
                   </Text>
                 )}
                 {hasReset && reset && <Text dimColor>{reset}</Text>}

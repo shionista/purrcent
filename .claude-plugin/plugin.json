@@ -1,6 +1,6 @@
 {
   "name": "purrcent",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Shows your 5-hour and weekly Claude usage as bars above the prompt, with a cheese cat living beside them.",
   "author": { "name": "shionista", "url": "https://github.com/shionista" },
   "homepage": "https://github.com/shionista/purrcent",

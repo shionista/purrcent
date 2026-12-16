@@ -121,7 +121,7 @@ test('75%부터 주의 표시가 뜬다', async ($, on) => {
     await desktop.unmount()
 
     const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
-    const mark = await terminal.find({ type: 'Text', text: /^⚠ Caution$/ })
+    const mark = await terminal.find({ type: 'Text', text: /^⚠$/ })
     expect(mark !== undefined).toBe(count > 0)
     await terminal.unmount()
   }

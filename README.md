@@ -8,7 +8,7 @@ A Claude Code mod that shows your **5-hour and weekly usage** as small gradient 
 
 ## What it does
 
-- **Usage bars:** 5-hour and weekly limits with the time left until each resets. They turn amber at 75% and red at 90%, and show a `Caution` badge.
+- **Usage bars:** 5-hour and weekly limits with the time left until each resets. They turn amber at 75% and red at 90%, and show a ⚠ badge.
 - **Always one row:** When the window narrows, the bars shrink first; then the reset time, the badge and finally the bars drop out. The percentages always stay.
 - **A cat that follows along:**
 
@@ -75,7 +75,7 @@ claude plugin test .
 
 ## 한국어 안내
 
-입력창 바로 위에 5시간/주간 사용량을 막대로 보여 주고, 남는 자리에 치즈 고양이가 사는 Claude Code Mod입니다. 고양이는 사용량과 작업 여부에 따라 산책, 하품, 털 세우기, 잠, 노트북 작업, 기지개를 하고, 풍경은 PC 시각을 따릅니다. 화면의 글자는 영어(`5h`, `Week`, `Caution`)입니다. 설치 방법은 위의 Install을 참고하세요. 고양이는 Claude 데스크톱 앱에서만 나옵니다.
+입력창 바로 위에 5시간/주간 사용량을 막대로 보여 주고, 남는 자리에 치즈 고양이가 사는 Claude Code Mod입니다. 고양이는 사용량과 작업 여부에 따라 산책, 하품, 털 세우기, 잠, 노트북 작업, 기지개를 하고, 풍경은 PC 시각을 따릅니다. 화면의 글자는 영어(`5h`, `Week`)입니다. 설치 방법은 위의 Install을 참고하세요. 고양이는 Claude 데스크톱 앱에서만 나옵니다.
 
 ## License
 
