@@ -35,7 +35,7 @@ test('측정 전에는 빈 막대와 –를 그린다', async ($, on) => {
   mock.clock(on, { now: Date.parse('2026-01-01T00:00:00Z') })
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect(await ui.find({ type: 'Text', text: /^5시간$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^5h$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^–$/ })).toBeDefined()
     await ui.unmount()
   }
@@ -115,13 +115,13 @@ test('75%부터 주의 표시가 뜬다', async ($, on) => {
 
     const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' })
     const badges = (await desktop.findAll({ type: 'Svg' })).filter(one =>
-      String(one.props.alt).startsWith('주의'),
+      String(one.props.alt).startsWith('Caution'),
     )
     expect(badges).toHaveLength(count)
     await desktop.unmount()
 
     const terminal = await $.ui.mount({ ...BAND, surface: 'terminal' })
-    const mark = await terminal.find({ type: 'Text', text: /^⚠ 주의$/ })
+    const mark = await terminal.find({ type: 'Text', text: /^⚠ Caution$/ })
     expect(mark !== undefined).toBe(count > 0)
     await terminal.unmount()
   }
@@ -169,11 +169,11 @@ test('고양이는 자리가 넉넉할 때만 나오고 상태를 따른다', as
   on('session.measure', (_, e) => ({ changed: e.changed }))
 
   for (const [five, isWorking, bodyColumns, name] of [
-    [10, false, 130, '산책 중'],
-    [10, true, 130, '작업 중'],
-    [60, false, 130, '하품 중'],
-    [80, false, 130, '털을 세움'],
-    [95, false, 130, '자는 중'],
+    [10, false, 130, 'walking'],
+    [10, true, 130, 'working'],
+    [60, false, 130, 'yawning'],
+    [80, false, 130, 'bristling'],
+    [95, false, 130, 'sleeping'],
     [10, false, 70, undefined],
   ] as const) {
     await $.session.measure(measure(five, 5, '2026-01-01T04:53:00Z'))
@@ -183,9 +183,9 @@ test('고양이는 자리가 넉넉할 때만 나오고 상태를 따른다', as
       props: { ...BAND.props, isWorking, bodyColumns },
     })
     const cat = (await ui.findAll({ type: 'Svg' })).find(one =>
-      String(one.props.alt).startsWith('치즈'),
+      String(one.props.alt).startsWith('Cheese'),
     )
-    expect(cat?.props.alt).toBe(name && `치즈 고양이: ${name}`)
+    expect(cat?.props.alt).toBe(name && `Cheese cat: ${name}`)
     await ui.unmount()
   }
 })
@@ -236,7 +236,7 @@ test('수치가 다 보여도 앱 기본 폭에서 고양이가 넓게 나온다
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, bodyColumns: 96 } })
   const widths = (await ui.findAll({ type: 'Svg' })).map(one => one.props.width)
-  expect(widths).toEqual([120, 120, 210])
+  expect(widths).toEqual([120, 120, 240])
   await ui.unmount()
 })
 test('산책하던 자리에서 노트북까지 걸어가 이어진다', () => {
@@ -275,7 +275,7 @@ test('같은 장면은 다시 그려도 그림이 바뀌지 않는다', async ($
       props: { ...BAND.props, isWorking, bodyColumns: 96 },
     })
     const cat = (await ui.findAll({ type: 'Svg' })).find(one =>
-      String(one.props.alt).startsWith('치즈'),
+      String(one.props.alt).startsWith('Cheese'),
     )
     await ui.unmount()
 

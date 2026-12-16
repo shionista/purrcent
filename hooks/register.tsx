@@ -46,17 +46,17 @@ const CELL_PX = 7
 const BAND_CELL_PX = 8
 
 const WINDOWS = [
-  { kind: 'five_hour', label: '5시간', labelColumns: 5, calm: { from: '#7C5CFF', to: '#EC4899' } },
-  { kind: 'seven_day', label: '주간', labelColumns: 4, calm: { from: '#14B8A6', to: '#3B82F6' } },
+  { kind: 'five_hour', label: '5h', labelColumns: 2, calm: { from: '#7C5CFF', to: '#EC4899' } },
+  { kind: 'seven_day', label: 'Week', labelColumns: 4, calm: { from: '#14B8A6', to: '#3B82F6' } },
 ] as const
 
 const POSE_NAMES = {
-  walk: '산책 중',
-  yawn: '하품 중',
-  bristle: '털을 세움',
-  sleep: '자는 중',
-  work: '작업 중',
-  stretch: '기지개 켜는 중',
+  walk: 'walking',
+  yawn: 'yawning',
+  bristle: 'bristling',
+  sleep: 'sleeping',
+  work: 'working',
+  stretch: 'stretching',
 }
 
 /** 초기화까지 남은 시간: 2d 3h, 4h 53m, 12m */
@@ -136,7 +136,7 @@ const refresh = async ($: EngineInterface) => {
 
   failures += 1
   // 시작 직후에는 앱 연결이 늦을 수 있어 재시도가 다 실패한 뒤에 한 번만 알린다.
-  if (failures === RETRIES + 1) $.ui.log(`purrcent: 사용량을 읽지 못했습니다 (${reason})`)
+  if (failures === RETRIES + 1) $.ui.log(`purrcent: could not read usage (${reason})`)
 }
 
 /** 첫 수치를 읽을 때까지 짧은 간격으로 다시 읽는다. */
@@ -221,7 +221,7 @@ export const register: Register = on => {
       const { bar, hasReset, hasBadge, gap } = layoutOf(e.props.bodyColumns, items, {
         maxBar: CELLS,
         minBar: 4,
-        badge: 7,
+        badge: 10,
       })
       const cells = Math.floor(bar)
       const { Box, Text } = $.ui.resolve(e)
@@ -250,7 +250,7 @@ export const register: Register = on => {
                 </Text>
                 {hasBadge && isWarning && (
                   <Text weight="bold" color={palette.to}>
-                    ⚠ 주의
+                    ⚠ Caution
                   </Text>
                 )}
                 {hasReset && reset && <Text dimColor>{reset}</Text>}
@@ -308,7 +308,7 @@ export const register: Register = on => {
             {length > 0 && (
               <Svg
                 source={barSvg(percent, palette, length)}
-                alt={`${label} 사용량 ${figure}`}
+                alt={`${label} usage ${figure}`}
                 width={length}
                 height={BAR_HEIGHT}
               />
@@ -319,7 +319,7 @@ export const register: Register = on => {
             {hasBadge && isWarning && (
               <Svg
                 source={badgeSvg(palette)}
-                alt={`주의: ${label} 사용량 ${WARN_AT}% 이상`}
+                alt={`Caution: ${label} usage at ${WARN_AT}% or more`}
                 width={BADGE_WIDTH}
                 height={BADGE_HEIGHT}
               />
@@ -335,7 +335,7 @@ export const register: Register = on => {
           <Box position="absolute" right={-SCENE_SHIFT} top={-SCENE_LIFT}>
             <Svg
               source={scene}
-              alt={`치즈 고양이: ${POSE_NAMES[pose]}`}
+              alt={`Cheese cat: ${POSE_NAMES[pose]}`}
               width={sceneWidth}
               height={SCENE_HEIGHT}
             />
