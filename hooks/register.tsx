@@ -20,9 +20,9 @@ import type { Act } from './motion'
 import { SCENE_HEIGHT, poseOf, sceneSvg, sceneWidthOf, timeOf, unitsOf } from './scene'
 import type { Pose, Time } from './scene'
 
-const limits = atom({ plugin: 'usage-bar', key: 'limits' } as const, [])
-const now = atom({ plugin: 'usage-bar', key: 'now' } as const, 0)
-const isStretching = atom({ plugin: 'usage-bar', key: 'isStretching' } as const, false)
+const limits = atom({ plugin: 'purrcent', key: 'limits' } as const, [])
+const now = atom({ plugin: 'purrcent', key: 'now' } as const, 0)
+const isStretching = atom({ plugin: 'purrcent', key: 'isStretching' } as const, false)
 
 const CELLS = 12
 const MINUTE = 60_000
@@ -136,7 +136,7 @@ const refresh = async ($: EngineInterface) => {
 
   failures += 1
   // 시작 직후에는 앱 연결이 늦을 수 있어 재시도가 다 실패한 뒤에 한 번만 알린다.
-  if (failures === RETRIES + 1) $.ui.log(`usage-bar: 사용량을 읽지 못했습니다 (${reason})`)
+  if (failures === RETRIES + 1) $.ui.log(`purrcent: 사용량을 읽지 못했습니다 (${reason})`)
 }
 
 /** 첫 수치를 읽을 때까지 짧은 간격으로 다시 읽는다. */

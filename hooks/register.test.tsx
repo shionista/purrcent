@@ -6,7 +6,7 @@ import { firstAct, moveOf, nextAct, xOf } from './motion'
 import { poseOf, sceneSvg, sceneWidthOf, timeOf } from './scene'
 
 const BAND = {
-  plugin: 'usage-bar',
+  plugin: 'purrcent',
   component: 'AbovePrompt',
   requestId: 'above-prompt',
   props: {

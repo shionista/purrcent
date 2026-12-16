@@ -1,8 +1,10 @@
-# usage-bar
+# purrcent
+
+*purr + percent:* your Claude Code usage, watched over by a cat.
 
 A Claude Code mod that shows your **5-hour and weekly usage** as small gradient bars right above the prompt, with a **cheese cat** living in the spare room on the right.
 
-![usage-bar preview](docs/preview.png)
+![purrcent preview](docs/preview.png)
 
 ## What it does
 
@@ -33,7 +35,7 @@ A Claude Code mod that shows your **5-hour and weekly usage** as small gradient 
 At the prompt of a `claude` terminal session:
 
 ```
-/plugin install usage-bar --marketplace shionista/usage-bar
+/plugin install purrcent --marketplace shionista/purrcent
 ```
 
 Answer `y` to add the marketplace, then pick a scope. Restart the desktop app or open a new session to see it.
@@ -41,7 +43,7 @@ Answer `y` to add the marketplace, then pick a scope. Restart the desktop app or
 ### Or run it from a folder
 
 ```powershell
-git clone https://github.com/shionista/usage-bar.git
+git clone https://github.com/shionista/purrcent.git
 ```
 
 Then add the folder to `CLAUDE_CODE_PLUGIN_DIRS` under `env` in `~/.claude/settings.json` (separate several folders with `;` on Windows, `:` elsewhere):
@@ -49,7 +51,7 @@ Then add the folder to `CLAUDE_CODE_PLUGIN_DIRS` under `env` in `~/.claude/setti
 ```json
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\path\\to\\usage-bar"
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\path\\to\\purrcent"
   }
 }
 ```

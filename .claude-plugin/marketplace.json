@@ -1,5 +1,5 @@
 {
-  "name": "shionista-usage-bar",
+  "name": "shionista-purrcent",
   "owner": { "name": "shionista" },
-  "plugins": [{ "name": "usage-bar", "source": "./" }]
+  "plugins": [{ "name": "purrcent", "source": "./" }]
 }
